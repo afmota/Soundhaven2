@@ -135,7 +135,7 @@ public function atualizarAlbum($midiaId, $dados) {
     } catch (\Exception $e) {
         $this->repository->cancelarTransacao();
         error_log("Erro no atualizarAlbum: " . $e->getMessage());
-        die("Erro no Service: " . $e->getMessage());
+        return false;
     }
 }
 

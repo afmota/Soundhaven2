@@ -45,7 +45,11 @@ document.addEventListener('DOMContentLoaded', () => {
             btnWish.style.backgroundColor = '#ff3838'; 
 
             try {
-                const response = await fetch(`index.php?url=loja_desejar_album&id=${albumId}`);
+                const response = await fetch('index.php?url=loja_desejar_album', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({ id: albumId })
+                });
                 const data = await response.json();
 
                 if (data.success) {

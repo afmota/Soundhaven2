@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   db:
     image: mysql:8.0
@@ -20,6 +18,8 @@ services:
     build:
       context: .
       dockerfile: docker/php/Dockerfile
+      args:
+        PHP_VERSION: 8.3.37-fpm-alpine
     container_name: soundhaven-php
     restart: unless-stopped
     working_dir: /var/www/html
@@ -29,7 +29,7 @@ services:
       - db
 
   nginx:
-    image: nginx:alpine
+    image: nginx:1.30.7-alpine
     container_name: soundhaven-nginx
     restart: unless-stopped
     ports:

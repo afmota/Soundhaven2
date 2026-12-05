@@ -56,7 +56,7 @@ class ColecaoController {
 
     public function registrarAudicao() {
         header('Content-Type: application/json');
-        $midiaId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        $midiaId = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
         if (!$midiaId) {
             echo json_encode(['success' => false, 'error' => 'ID inválido']);
@@ -317,8 +317,8 @@ class ColecaoController {
         curl_setopt($ch, CURLOPT_USERAGENT, 'SoundHavenApp/1.0');
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
         curl_setopt($ch, CURLOPT_TIMEOUT, 6); // Timeout ligeiramente menor para não travar o usuário
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
 
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);

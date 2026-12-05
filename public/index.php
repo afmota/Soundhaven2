@@ -1,5 +1,6 @@
 <?php
 ob_start();
+session_start();
 require_once __DIR__ . '/../autoload.php';
 require_once __DIR__ . '/../src/Config/Database.php'; 
 
@@ -8,6 +9,29 @@ use App\Controllers\ColecaoController;
 use App\Controllers\ArtistaController; // Importante para o switch
 
 $route = $_GET['url'] ?? 'dashboard';
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
+$rotasQueAlteramDados = [
+    'loja', 'loja_desejar_album', 'salvar_inclusao_artista', 'salvar_edicao_artista',
+    'registrar_audicao', 'salvar_letra', 'salvar_video_faixa', 'descartar_album',
+    'salvar_edicao', 'salvar_inclusao'
+];
+$alteraDados = in_array($route, $rotasQueAlteramDados, true)
+    && ($route !== 'loja' || $_SERVER['REQUEST_METHOD'] === 'POST');
+
+if ($alteraDados) {
+    $tokenEnviado = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? $_POST['_csrf'] ?? '';
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !hash_equals($_SESSION['csrf_token'], $tokenEnviado)) {
+        http_response_code(403);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => false, 'error' => 'A solicitação expirou ou é inválida. Atualize a página e tente novamente.']);
+        exit;
+    }
+}
+
 $db = new \App\Config\Database(); 
 $pdo = $db->getConnection();
 

@@ -252,7 +252,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const btn = this;
             btn.classList.add('checked');
 
-            fetch(`index.php?url=registrar_audicao&id=${midiaId}`)
+            fetch('index.php?url=registrar_audicao', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ id: midiaId })
+            })
                 .then(response => response.json())
                 .then(data => {
                     if (!data.success) {

@@ -47,8 +47,8 @@ class RelatorioController {
                 FROM tb_midias tm
                 INNER JOIN tb_albuns ta ON tm.album_id = ta.album_id
                 INNER JOIN tb_artistas art ON ta.artista_id = art.artista_id
-                INNER JOIN tb_gravadoras tg ON tm.gravadora_id = tg.gravadora_id
-                INNER JOIN tb_formatos tf ON tm.formato_id = tf.formato_id
+                LEFT JOIN tb_gravadoras tg ON tm.gravadora_id = tg.gravadora_id
+                LEFT JOIN tb_formatos tf ON tm.formato_id = tf.formato_id
                 WHERE tm.ativo = 1";
 
         $params = [];

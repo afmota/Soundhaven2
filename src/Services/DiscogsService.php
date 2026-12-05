@@ -7,8 +7,13 @@ namespace App\Services;
  */
 class DiscogsService {
     // Substitua pelo seu token se preferir, mas mantive o que você enviou
-    private $token = 'XquypjKpERmGKjMRfgUbbVonxtGjHTggIeFgHxvo';
+    private $token;
     private $userAgent = 'SoundHavenApp/2.0 (contato@seusite.com)';
+
+    public function __construct() {
+        $config = parse_ini_file(__DIR__ . '/../../.env');
+        $this->token = trim($config['DISCOGS_TOKEN'] ?? '');
+    }
 
     private function normalizarLista($valor) {
         $itens = [];
@@ -128,7 +133,6 @@ public function buscarFaixas($catalogo, $titulo = '') {
     ];
 
     foreach ($tentativas as $url) {
-        $url .= "&token={$this->token}"; // Anexa o token na URL para garantir
         $data = $this->request($url);
 
         if ($data && !empty($data['results'])) {
@@ -165,8 +169,10 @@ private function request($url) {
         CURLOPT_URL => $url,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_USERAGENT => $this->userAgent,
+        CURLOPT_HTTPHEADER => ['Authorization: Discogs token=' . $this->token],
         CURLOPT_TIMEOUT => 20,
-        CURLOPT_SSL_VERIFYPEER => false
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2
     ]);
 
     $response = curl_exec($ch);

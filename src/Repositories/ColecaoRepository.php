@@ -32,8 +32,8 @@ class ColecaoRepository {
                 FROM tb_midias tm
                 INNER JOIN tb_albuns ta ON tm.album_id = ta.album_id
                 INNER JOIN tb_artistas art ON ta.artista_id = art.artista_id
-                INNER JOIN tb_gravadoras tg ON tm.gravadora_id = tg.gravadora_id
-                INNER JOIN tb_formatos tf ON tm.formato_id = tf.formato_id
+                LEFT JOIN tb_gravadoras tg ON tm.gravadora_id = tg.gravadora_id
+                LEFT JOIN tb_formatos tf ON tm.formato_id = tf.formato_id
                 WHERE tm.ativo = 1";
 
         // 2. Montamos o WHERE dinâmico
@@ -181,6 +181,15 @@ class ColecaoRepository {
             $params[':ano_aquisicao'] = (int)$filtros['ano_aquisicao'];
         }
 
+        if (!empty($filtros['genero_id'])) {
+            $sql .= " AND EXISTS (SELECT 1 FROM tb_album_generos tag WHERE tag.album_id = ta.album_id AND tag.genero_id = :genero_id)";
+            $params[':genero_id'] = (int)$filtros['genero_id'];
+        }
+        if (!empty($filtros['produtor'])) {
+            $sql .= " AND EXISTS (SELECT 1 FROM tb_album_produtores ap JOIN tb_produtores p ON ap.produtor_id = p.produtor_id WHERE ap.album_id = ta.album_id AND p.nome LIKE :produtor)";
+            $params[':produtor'] = '%' . $filtros['produtor'] . '%';
+        }
+
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchColumn();
@@ -219,10 +228,10 @@ class ColecaoRepository {
 
                 FROM tb_midias tm
                 INNER JOIN tb_albuns ta ON tm.album_id = ta.album_id
-                INNER JOIN tb_gravadoras tg ON tm.gravadora_id = tg.gravadora_id
-                INNER JOIN tb_formatos tf ON tm.formato_id = tf.formato_id
+                LEFT JOIN tb_gravadoras tg ON tm.gravadora_id = tg.gravadora_id
+                LEFT JOIN tb_formatos tf ON tm.formato_id = tf.formato_id
                 INNER JOIN tb_artistas art ON ta.artista_id = art.artista_id
-                INNER JOIN tb_tipos tt ON ta.tipo_id = tt.tipo_id
+                LEFT JOIN tb_tipos tt ON ta.tipo_id = tt.tipo_id
                 WHERE tm.midia_id = :id";
 
         $stmt = $this->db->prepare($sql);
@@ -481,7 +490,7 @@ class ColecaoRepository {
                 FROM
                     tb_albuns ta
                     INNER JOIN tb_artistas art ON ta.artista_id = art.artista_id
-                    INNER JOIN tb_gravadoras tg ON ta.gravadora_id = tg.gravadora_id
+                    LEFT JOIN tb_gravadoras tg ON ta.gravadora_id = tg.gravadora_id
                 WHERE
                     ta.album_id = :album_id";
 

@@ -94,7 +94,7 @@ class LojaController {
 
     public function moverParaWishlist() {
         header('Content-Type: application/json');
-        $albumId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        $albumId = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
         if (!$albumId) {
             echo json_encode(['success' => false, 'error' => 'ID de álbum inválido']);

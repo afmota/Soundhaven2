@@ -1,3 +1,30 @@
+    <meta name="csrf-token" content="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+    <script>
+        (() => {
+            const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+            document.addEventListener('DOMContentLoaded', () => {
+                document.querySelectorAll('form[method="POST"], form[method="post"]').forEach(form => {
+                    if (!form.querySelector('input[name="_csrf"]')) {
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = '_csrf';
+                        input.value = token;
+                        form.appendChild(input);
+                    }
+                });
+            });
+            const fetchOriginal = window.fetch.bind(window);
+            window.fetch = (resource, options = {}) => {
+                const method = (options.method || (resource instanceof Request ? resource.method : 'GET')).toUpperCase();
+                if (method !== 'GET' && method !== 'HEAD' && token) {
+                    const headers = new Headers(options.headers || (resource instanceof Request ? resource.headers : undefined));
+                    headers.set('X-CSRF-Token', token);
+                    options = { ...options, headers };
+                }
+                return fetchOriginal(resource, options);
+            };
+        })();
+    </script>
     <header class="main-header">
         <div class="nav-content">
             <a href="?url=dashboard" class="header-logo-container">
