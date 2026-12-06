@@ -20,6 +20,7 @@
             
             <input type="hidden" name="album_id" value="<?= $album['album_id'] ?? '' ?>">
             <input type="hidden" name="midia_id" value="<?= $album['midia_id'] ?? '' ?>">
+            <input type="hidden" name="pagina_retorno" value="<?= (int)($album['pagina_retorno'] ?? 1) ?>">
 
             <div id="edicaoPaginaBody">
                 <div class="edit-modal-header-row">

@@ -218,7 +218,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnEditar) {
         btnEditar.onclick = () => {
             const midiaId = modal.getAttribute('data-current-midia-id');
-            if (midiaId) window.location.href = `index.php?url=editar_album&midia_id=${midiaId}`;
+            if (midiaId) {
+                const paginaAtual = new URLSearchParams(window.location.search).get('page') || '1';
+                window.location.href = `index.php?url=editar_album&midia_id=${encodeURIComponent(midiaId)}&page=${encodeURIComponent(paginaAtual)}`;
+            }
         };
     }
 

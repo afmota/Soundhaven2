@@ -120,6 +120,7 @@ class ColecaoController {
 
     public function exibirFormularioEdicao($midia_id) {
         $midia_id = filter_var($midia_id, FILTER_VALIDATE_INT);
+        $paginaRetorno = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT) ?: 1;
     
         if (!$midia_id) {
             header("Location: index.php?url=colecao");
@@ -137,6 +138,8 @@ class ColecaoController {
         if (!$album) {
             die("Álbum não encontrado.");
         }
+
+        $album['pagina_retorno'] = $paginaRetorno;
     
         require_once __DIR__ . '/../Views/colecao/editar_album.php';
     }
@@ -169,6 +172,8 @@ class ColecaoController {
         }
     
         $dados = $_POST;
+        $paginaRetorno = filter_var($dados['pagina_retorno'] ?? 1, FILTER_VALIDATE_INT);
+        $paginaRetorno = $paginaRetorno && $paginaRetorno > 0 ? $paginaRetorno : 1;
     
         if (isset($dados['preco'])) {
             $precoLimpo = str_replace(',', '.', $dados['preco']);
@@ -178,9 +183,9 @@ class ColecaoController {
         $sucesso = $this->service->atualizarAlbum($midiaId, $dados);
     
         if ($sucesso) {
-            header("Location: index.php?url=colecao&status=success");
+            header("Location: index.php?url=colecao&page={$paginaRetorno}&status=success");
         } else {
-            header("Location: index.php?url=colecao&status=error");
+            header("Location: index.php?url=colecao&page={$paginaRetorno}&status=error");
         }
         exit;
     }
