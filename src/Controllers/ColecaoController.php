@@ -316,7 +316,31 @@ class ColecaoController {
             exit;
         }
 
-        // --- PASSO 1: TENTAR NA API EXTERNA ---
+        // --- PASSO 1: CONSULTAR PRIMEIRO A BASE LOCAL ---
+        if ($midiaId > 0 && $numFaixa > 0) {
+            try {
+                $db = Database::getConnection();
+                $stmt = $db->prepare("SELECT texto_letra FROM tb_letras WHERE midia_id = :midia_id AND numero_faixa = :numero_faixa");
+                $stmt->execute([
+                    'midia_id' => $midiaId,
+                    'numero_faixa' => $numFaixa
+                ]);
+                $letraLocal = $stmt->fetchColumn();
+
+                if ($letraLocal) {
+                    echo json_encode([
+                        'status' => 'success',
+                        'origem' => 'local',
+                        'lyrics' => $letraLocal
+                    ]);
+                    exit;
+                }
+            } catch (\PDOException $e) {
+                error_log("Erro ao buscar letra local: " . $e->getMessage());
+            }
+        }
+
+        // --- PASSO 2: SEM LETRA LOCAL? CONSULTAR A API EXTERNA ---
         $url = "https://api.lyrics.ovh/v1/" . urlencode(trim($artista)) . "/" . urlencode(trim($musica));
 
         $ch = curl_init();
@@ -341,32 +365,6 @@ class ColecaoController {
                     'lyrics' => $data['lyrics']
                 ]);
                 exit;
-            }
-        }
-
-        // --- PASSO 2: FALHOU NA API? TENTA NO BANCO LOCAL ---
-        if ($midiaId > 0 && $numFaixa > 0) {
-            try {
-                // Chama a sua classe de conexão estruturada
-                $db = Database::getConnection();
-                $stmt = $db->prepare("SELECT texto_letra FROM tb_letras WHERE midia_id = :midia_id AND numero_faixa = :numero_faixa");
-                $stmt->execute([
-                    'midia_id' => $midiaId,
-                    'numero_faixa' => $numFaixa
-                ]);
-                $letraLocal = $stmt->fetchColumn();
-
-                if ($letraLocal) {
-                    echo json_encode([
-                        'status' => 'success',
-                        'origem' => 'local',
-                        'lyrics' => $letraLocal
-                    ]);
-                    exit;
-                }
-            } catch (\PDOException $e) {
-                // Se der erro no banco, logamos internamente mas não travamos o fluxo visual
-                error_log("Erro ao buscar letra local: " . $e->getMessage());
             }
         }
 
