@@ -59,6 +59,6 @@
     <?php include __DIR__ . '/../partials/modal_inclusao.php'; ?>
     <?php include __DIR__ . '/../partials/modal_importacao.php'; ?>
 
-    <script src="assets/js/loja.js"></script>
+    <script src="assets/js/loja.js?v=<?= filemtime(__DIR__ . '/../../../public/assets/js/loja.js') ?>"></script>
 </body>
 </html>

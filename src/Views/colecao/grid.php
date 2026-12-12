@@ -175,7 +175,13 @@
                                 <?= htmlspecialchars($album['formato_nome']) ?>
                             </span>
 
-                            <img loading="lazy" src="<?= htmlspecialchars($album['capa_url'] ?: 'assets/images/placeholder.jpg') ?>" alt="Capa">
+                            <div class="album-cover-wrap">
+                                <img loading="lazy" src="<?= htmlspecialchars($album['capa_url'] ?: 'assets/images/placeholder.jpg') ?>" alt="Capa">
+                                <span class="last-played-watermark" <?= empty($album['data_ultima_execucao']) ? 'hidden' : '' ?>>
+                                    Última execução<br>
+                                    <?= !empty($album['data_ultima_execucao']) ? date('d/m/Y', strtotime($album['data_ultima_execucao'])) : '' ?>
+                                </span>
+                            </div>
 
                             <button class="btn-ouvir-tag" data-midia-id="<?= $album['midia_id'] ?>" 
                                     title="Marcar como ouvido hoje">

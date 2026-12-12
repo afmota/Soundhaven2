@@ -262,7 +262,14 @@ document.addEventListener('DOMContentLoaded', () => {
             })
                 .then(response => response.json())
                 .then(data => {
-                    if (!data.success) {
+                    if (data.success) {
+                        const marcaDagua = btn.closest('.album-card')?.querySelector('.last-played-watermark');
+                        if (marcaDagua) {
+                            const dataExecucao = new Date(data.ultima_execucao.replace(' ', 'T'));
+                            marcaDagua.innerHTML = `Última execução<br>${dataExecucao.toLocaleDateString('pt-BR')}`;
+                            marcaDagua.hidden = false;
+                        }
+                    } else {
                         alert('Erro ao registrar audição.');
                         btn.classList.remove('checked');
                     }

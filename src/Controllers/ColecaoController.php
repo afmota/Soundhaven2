@@ -63,8 +63,11 @@ class ColecaoController {
             exit;
         }
 
-        $sucesso = $this->service->marcarComoOuvido($midiaId);
-        echo json_encode(['success' => $sucesso]);
+        $ultimaExecucao = $this->service->marcarComoOuvido($midiaId);
+        echo json_encode([
+            'success' => (bool)$ultimaExecucao,
+            'ultima_execucao' => $ultimaExecucao ? date('Y-m-d H:i:s', strtotime($ultimaExecucao)) : null
+        ]);
         exit;
     }
 

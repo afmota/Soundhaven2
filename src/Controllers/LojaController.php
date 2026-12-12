@@ -40,7 +40,16 @@ class LojaController {
                 $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
                 if ($id) {
                     $service->deletar($id);
-                    header("Location: ?url=loja");
+                    $parametrosRetorno = ['url' => 'loja'];
+                    foreach (['titulo', 'artista_id', 'tipo_id', 'situacao_id'] as $filtro) {
+                        if (isset($_GET[$filtro]) && is_scalar($_GET[$filtro])) {
+                            $parametrosRetorno[$filtro] = (string)$_GET[$filtro];
+                        }
+                    }
+                    $paginaRetorno = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
+                    $parametrosRetorno['page'] = $paginaRetorno && $paginaRetorno > 0 ? $paginaRetorno : 1;
+
+                    header('Location: index.php?' . http_build_query($parametrosRetorno));
                     exit;
                 }
             }

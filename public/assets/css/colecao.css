@@ -232,6 +232,37 @@ body {
     position: relative;
 }
 
+.album-cover-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.album-cover-wrap > img {
+    display: block;
+    width: 100%;
+}
+
+.last-played-watermark {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    z-index: 4;
+    padding: 5px 8px;
+    border: 1px solid rgba(255, 255, 255, .22);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, .72);
+    color: #fff;
+    font-size: .68rem;
+    line-height: 1.35;
+    text-shadow: 0 1px 2px #000;
+    pointer-events: none;
+    backdrop-filter: blur(3px);
+}
+
+.last-played-watermark[hidden] {
+    display: none;
+}
+
 .format-tag {
     position: absolute;
     top: 10px;

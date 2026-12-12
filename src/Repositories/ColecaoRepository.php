@@ -564,7 +564,13 @@ class ColecaoRepository {
                 WHERE midia_id = :id";
                 
         $stmt = $this->db->prepare($sql);
-        return $stmt->execute([':id' => (int)$midiaId]);
+        if (!$stmt->execute([':id' => (int)$midiaId])) {
+            return false;
+        }
+
+        $stmt = $this->db->prepare("SELECT data_ultima_execucao FROM tb_midias WHERE midia_id = :id");
+        $stmt->execute([':id' => (int)$midiaId]);
+        return $stmt->fetchColumn() ?: false;
     }
 
     public function getValorTotalColecao() {
