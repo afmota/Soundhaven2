@@ -38,6 +38,9 @@ class ColecaoRepository {
 
         // 2. Montamos o WHERE dinâmico
         $params = [];
+        if (!empty($filtros['nunca_executado'])) {
+            $sql .= " AND tm.data_ultima_execucao IS NULL";
+        }
         if (!empty($filtros['artista_id'])) {
             $sql .= " AND ta.artista_id = :artista_id";
             $params[':artista_id'] = (int)$filtros['artista_id'];
@@ -108,6 +111,8 @@ class ColecaoRepository {
             'ano_desc'     => 'ta.data_lancamento DESC',
             'artista_asc'  => 'art.nome ASC, ta.data_lancamento ',
             'artista_desc' => 'art.nome DESC, ta.data_lancamento',
+            'menos_executado' => 'tm.data_ultima_execucao IS NOT NULL ASC, tm.data_ultima_execucao ASC, tm.midia_id DESC',
+            'aleatorio' => 'RAND()',
             'padrao'       => 'tm.midia_id DESC'
         ];
 

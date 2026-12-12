@@ -6,7 +6,7 @@
     <title>SoundHaven - Coleção</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/header.css">
-    <link rel="stylesheet" href="assets/css/colecao.css">
+    <link rel="stylesheet" href="assets/css/colecao.css?v=<?= filemtime(__DIR__ . '/../../../public/assets/css/colecao.css') ?>">
 </head>
 <body>
 
@@ -162,10 +162,16 @@
                 </div>
             </div>
 
+            <?php if ($mostrarSugestao): ?>
+                <p class="sugestao-aviso">
+                    <i class="fas fa-lightbulb"></i> Sugestão sorteada entre os álbuns nunca executados ou, se todos já foram ouvidos, entre os 10 há mais tempo sem execução.
+                </p>
+            <?php endif; ?>
+
             <div class="store-grid">
                 <?php if (empty($albuns)): ?>
                     <p style="grid-column: span 5; text-align: center; color: var(--text-secondary); padding: 50px;">
-                        Sua coleção ainda está vazia. Adquira álbuns na loja para vê-los aqui!
+                        <?= $mostrarSugestao ? 'Nenhum álbum encontrado para sugerir com os filtros atuais.' : 'Sua coleção ainda está vazia. Adquira álbuns na loja para vê-los aqui!' ?>
                     </p>
                 <?php else: ?>
                     <?php foreach ($albuns as $album): ?>
@@ -274,6 +280,7 @@
                             </a>
                         <?php endif; ?>
                     </div>
+
                 </form>
             </div>
 
@@ -313,6 +320,14 @@
                     </div>
                 </form>
             </div>
+
+            <form action="index.php" method="GET" class="sugerir-album-form">
+                <input type="hidden" name="url" value="colecao">
+                <input type="hidden" name="sugerir_album" value="1">
+                <button type="submit" class="btn-sugerir-album">
+                    <i class="fas fa-lightbulb"></i> Sugira um álbum
+                </button>
+            </form>
 
         </aside>
     </div>

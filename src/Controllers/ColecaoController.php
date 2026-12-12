@@ -23,6 +23,17 @@ class ColecaoController {
 
         // O service agora recebe o array completo de filtros
         $dados = $this->service->getGridColecao($pagina, $filtros);
+
+        $mostrarSugestao = !empty($_GET['sugerir_album']);
+        if ($mostrarSugestao) {
+            $albumSugerido = $this->service->getAlbumSugerido();
+            $dados['albuns'] = $albumSugerido ? [$albumSugerido] : [];
+            $dados['paginaAtual'] = 1;
+            $dados['totalPaginas'] = 1;
+            $dados['inicioPagina'] = 1;
+            $dados['fimPagina'] = 1;
+            $dados['totalRegistros'] = $albumSugerido ? 1 : 0;
+        }
         
         extract($dados);
     
@@ -340,31 +351,48 @@ class ColecaoController {
             }
         }
 
-        // --- PASSO 2: SEM LETRA LOCAL? CONSULTAR A API EXTERNA ---
-        $url = "https://api.lyrics.ovh/v1/" . urlencode(trim($artista)) . "/" . urlencode(trim($musica));
+        // --- PASSO 2: CONSULTAR LYRICS.OVH ---
+        // rawurlencode é apropriado para segmentos de caminho; urlencode converte espaços em "+".
+        $url = "https://api.lyrics.ovh/v1/" . rawurlencode(trim($artista)) . "/" . rawurlencode(trim($musica));
+        $data = self::consultarApiDeLetras($url);
 
-        $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_USERAGENT, 'SoundHavenApp/1.0');
-        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 6); // Timeout ligeiramente menor para não travar o usuário
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+        if (!empty($data['lyrics'])) {
+            echo json_encode([
+                'status' => 'success',
+                'origem' => 'api',
+                'lyrics' => $data['lyrics']
+            ]);
+            exit;
+        }
 
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        // --- PASSO 3: TENTAR LRCLIB COMO FONTE ALTERNATIVA ---
+        $parametros = http_build_query([
+            'track_name' => trim($musica),
+            'artist_name' => trim($artista)
+        ], '', '&', PHP_QUERY_RFC3986);
 
-        if ($response !== false && $httpCode === 200) {
-            $data = json_decode($response, true);
-            if (!empty($data['lyrics'])) {
-                echo json_encode([
-                    'status' => 'success',
-                    'origem' => 'api',
-                    'lyrics' => $data['lyrics']
-                ]);
-                exit;
+        $data = self::consultarApiDeLetras('https://lrclib.net/api/get?' . $parametros);
+        if (!empty($data['plainLyrics'])) {
+            echo json_encode([
+                'status' => 'success',
+                'origem' => 'api',
+                'lyrics' => $data['plainLyrics']
+            ]);
+            exit;
+        }
+
+        // Se a busca exata não encontrar um registro, tenta a busca mais ampla do LRCLIB.
+        $resultados = self::consultarApiDeLetras('https://lrclib.net/api/search?' . $parametros);
+        if (is_array($resultados)) {
+            foreach ($resultados as $resultado) {
+                if (!empty($resultado['plainLyrics'])) {
+                    echo json_encode([
+                        'status' => 'success',
+                        'origem' => 'api',
+                        'lyrics' => $resultado['plainLyrics']
+                    ]);
+                    exit;
+                }
             }
         }
 
@@ -375,6 +403,37 @@ class ColecaoController {
             'message' => 'Letra não encontrada. Deseja cadastrar manualmente?'
         ]);
         exit;
+    }
+
+    private static function consultarApiDeLetras($url) {
+        $ch = curl_init();
+        curl_setopt_array($ch, [
+            CURLOPT_URL => $url,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_USERAGENT => 'SoundHavenApp/2.0 (http://localhost)',
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_MAXREDIRS => 3,
+            CURLOPT_TIMEOUT => 8,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2
+        ]);
+
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $erroCurl = curl_error($ch);
+        curl_close($ch);
+
+        if ($response === false) {
+            error_log('Falha na consulta de letras: ' . $erroCurl);
+            return null;
+        }
+
+        if ($httpCode < 200 || $httpCode >= 300) {
+            return null;
+        }
+
+        $dados = json_decode($response, true);
+        return is_array($dados) ? $dados : null;
     }
 
     public static function salvarLetraMusica() {

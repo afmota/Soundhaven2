@@ -44,6 +44,25 @@ class ColecaoService {
         ];
     }
 
+    public function getAlbumSugerido() {
+        $nuncaExecutados = $this->repository->buscarParaGrid(1, 0, [
+            'nunca_executado' => true,
+            'ordem' => 'aleatorio'
+        ]);
+        if (!empty($nuncaExecutados)) {
+            return $nuncaExecutados[0];
+        }
+
+        $maisAntigos = $this->repository->buscarParaGrid(10, 0, [
+            'ordem' => 'menos_executado'
+        ]);
+        if (empty($maisAntigos)) {
+            return null;
+        }
+
+        return $maisAntigos[random_int(0, count($maisAntigos) - 1)];
+    }
+
     public function getFaixasPorMidia($midiaId) {
         return $this->repository->buscarFaixasPorMidia($midiaId);
     }

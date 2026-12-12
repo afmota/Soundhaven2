@@ -740,6 +740,37 @@ body {
     margin-bottom: 20px;
 }
 
+.btn-sugerir-album {
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 5px;
+    background: #338d33;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.sugerir-album-form {
+    margin: 0 0 20px;
+}
+
+.btn-sugerir-album:hover {
+    background: #277327;
+    transform: translateY(-1px);
+}
+
+.sugestao-aviso {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border-left: 4px solid #338d33;
+    border-radius: 4px;
+    background: rgba(51, 141, 51, .12);
+    color: var(--text-primary);
+}
+
 /* Painel de Ordenação */
 .sorting-toggle-container {
     margin-bottom: 15px;
