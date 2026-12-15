@@ -383,9 +383,24 @@ body {
 
 .modal-actions {
     margin-top: 20px;
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
-    justify-content: flex-end; 
+    align-items: stretch;
+}
+
+.modal-actions > button,
+.modal-actions > form,
+.modal-actions > form > .btn {
+    width: 100% !important;
+    min-width: 0;
+    height: 42px;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.modal-actions > form > .btn {
+    display: flex;
 }
 
 .btn { 

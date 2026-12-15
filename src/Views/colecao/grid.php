@@ -164,7 +164,7 @@
 
             <?php if ($mostrarSugestao): ?>
                 <p class="sugestao-aviso">
-                    <i class="fas fa-lightbulb"></i> Sugestão sorteada entre os álbuns nunca executados ou, se todos já foram ouvidos, entre os 10 há mais tempo sem execução.
+                    <i class="fas fa-lightbulb"></i> Sugestão de audição entre os álbuns há mais tempo sem uma execução registrada.
                 </p>
             <?php endif; ?>
 

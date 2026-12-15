@@ -22,7 +22,7 @@
                     <button type="button" id="btnAdquirirDireto" class="btn btn-search">
                         <i class="fas fa-shopping-cart"></i> Adquirir
                     </button>
-                    <button type="button" id="btnOpenEdit" class="btn btn-edit" style="height: 35px;">
+                    <button type="button" id="btnOpenEdit" class="btn btn-edit">
                         <i class="fa-solid fa-pen"></i> Editar
                     </button>
                     
