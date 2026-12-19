@@ -141,6 +141,9 @@
                             style="cursor: pointer;"
                             data-album='<?= htmlspecialchars(json_encode($album), ENT_QUOTES, 'UTF-8') ?>'>
                             <img src="<?= htmlspecialchars($album['capa_url'] ?: 'assets/images/placeholder.jpg') ?>" alt="Capa">
+                            <button type="button" class="btn-ouvir-tag" data-midia-id="<?= (int)$album['midia_id'] ?>" title="Marcar como ouvido hoje" aria-label="Marcar como ouvido hoje">
+                                <i class="fas fa-headphones" aria-hidden="true"></i>
+                            </button>
                             <div class="album-card-info">
                                 <h4><?= htmlspecialchars($album['titulo']) ?></h4>
                                 <p><?= htmlspecialchars($album['artista_nome']) ?></p>
@@ -164,6 +167,9 @@
                             style="cursor: pointer;"
                             data-album='<?= htmlspecialchars(json_encode($niver), ENT_QUOTES, 'UTF-8') ?>'>
                             <img src="<?= htmlspecialchars($niver['capa_url'] ?: 'assets/images/placeholder.jpg') ?>" alt="Capa">
+                            <button type="button" class="btn-ouvir-tag" data-midia-id="<?= (int)$niver['midia_id'] ?>" title="Marcar como ouvido hoje" aria-label="Marcar como ouvido hoje">
+                                <i class="fas fa-headphones" aria-hidden="true"></i>
+                            </button>
                             <div class="album-card-info">
                                 <h4><?= htmlspecialchars($niver['titulo']) ?></h4>
                                 <p><?= htmlspecialchars($niver['artista_nome']) ?></p>
